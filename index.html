@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Gerenciador Financeiro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 10px;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            color: white;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 5px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 12px 8px;
+            border: none;
+            background: transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f, #a8e6cf);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .person-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .person-card.devedor {
+            border-left-color: #ff4757;
+            background: linear-gradient(135deg, rgba(255, 71, 87, 0.1), rgba(255, 255, 255, 1));
+        }
+        
+        .person-card.credor {
+            border-left-color: #2ed573;
+            background: linear-gradient(135deg, rgba(46, 213, 115, 0.1), rgba(255, 255, 255, 1));
+        }
+        
+        .person-card.quitado {
+            border-left-color: #747d8c;
+            background: linear-gradient(135deg, rgba(116, 125, 140, 0.1), rgba(255, 255, 255, 1));
+        }
+        
+        .person-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .person-saldo {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+        
+        .person-details {
+            font-size: 14px;
+            color: #666;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .alert-success {
+            background: rgba(46, 213, 115, 0.1);
+            border: 2px solid #2ed573;
+            color: #27ae60;
+        }
+        
+        .alert-error {
+            background: rgba(255, 71, 87, 0.1);
+            border: 2px solid #ff4757;
+            color: #e74c3c;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .transaction-item {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .transaction-item.divida {
+            border-left-color: #ff4757;
+        }
+        
+        .transaction-item.pagamento {
+            border-left-color: #2ed573;
+        }
+        
+        .search-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .search-box input {
+            padding-left: 45px;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+        }
+        
+        .floating-summary {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 15px 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .print-btn {
+            background: linear-gradient(135deg, #4834d4, #686de0);
+            color: white;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 5px;
+            }
+            
+            .card {
+                border-radius: 15px;
+                padding: 15px;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .person-details {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+        
+        @media print {
+            body { background: white; }
+            .card { box-shadow: none; border: 1px solid #ddd; }
+            .tabs, .btn, .floating-summary { display: none; }
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        .empty-state img {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Gerenciador Financeiro</h1>
+            <p>Controle suas dívidas e recebimentos</p>
+        </div>
+
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('nova-transacao', this)">➕ Nova</button>
+                <button class="tab" onclick="showTab('pessoas', this)">👥 Pessoas</button>
+                <button class="tab" onclick="showTab('relatorio', this)">📊 Relatório</button>
+                <button class="tab" onclick="showTab('historico', this)">📝 Histórico</button>
+            </div>
+
+            <!-- Aba Nova Transação -->
+            <div id="nova-transacao" class="tab-content active">
+                <h2>💰 Registrar Transação</h2>
+                
+                <div class="alert" style="background: rgba(102, 126, 234, 0.1); border: 2px solid #667eea; color: #667eea; margin-bottom: 20px;">
+                    <strong>💡 Como usar:</strong><br>
+                    • Digite <strong>valor negativo (-80)</strong> quando alguém te DEVE<br>
+                    • Digite <strong>valor positivo (+100)</strong> quando alguém te PAGA
+                </div>
+
+                <div class="form-group">
+                    <label>Nome da Pessoa</label>
+                    <input type="text" id="pessoa" placeholder="Ex: Matheus Silva" list="pessoas-list">
+                    <datalist id="pessoas-list"></datalist>
+                </div>
+
+                <div class="form-group">
+                    <label>Valor (R$) - Use + para pagamento, - para dívida</label>
+                    <input type="number" id="valor" placeholder="Ex: -80 (deve) ou +100 (pagou)" step="0.01">
+                </div>
+
+                <div class="form-group">
+                    <label>Descrição (opcional)</label>
+                    <textarea id="descricao" placeholder="Motivo da transação..." rows="3"></textarea>
+                </div>
+
+                <button class="btn btn-primary" onclick="registrarTransacao()">
+                    <span id="btn-text">💾 Registrar Transação</span>
+                </button>
+                
+                <div style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 10px; font-size: 14px;">
+                    <strong>📖 Exemplos:</strong><br>
+                    • Matheus <strong>-80</strong> → "Matheus te deve R$ 80"<br>
+                    • Matheus <strong>+100</strong> → "Você deve R$ 20 para Matheus"<br>
+                    • Ana <strong>-50</strong> → "Ana te deve R$ 50"
+                </div>
+            </div>
+
+            <!-- Aba Pessoas -->
+            <div id="pessoas" class="tab-content">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-pessoas" placeholder="Buscar pessoa..." onkeyup="filtrarPessoas()">
+                </div>
+
+                <div class="stats" id="stats-pessoas">
+                    <div class="stat-card">
+                        <div class="stat-number" style="color: #ff4757;" id="total-devedores">0</div>
+                        <div class="stat-label">Devedores</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" style="color: #2ed573;" id="total-credores">0</div>
+                        <div class="stat-label">Credores</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" style="color: #747d8c;" id="total-quitados">0</div>
+                        <div class="stat-label">Quitados</div>
+                    </div>
+                </div>
+
+                <div id="lista-pessoas"></div>
+                <div id="empty-pessoas" class="empty-state" style="display: none;">
+                    <div style="font-size: 48px; margin-bottom: 15px;">👥</div>
+                    <h3>Nenhuma pessoa cadastrada</h3>
+                    <p>Registre sua primeira transação!</p>
+                </div>
+            </div>
+
+            <!-- Aba Relatório -->
+            <div id="relatorio" class="tab-content">
+                <h2>📊 Relatório Financeiro</h2>
+                
+                <div class="stats" id="stats-relatorio">
+                    <div class="stat-card">
+                        <div class="stat-number" style="color: #ff4757;" id="valor-a-receber">R$ 0,00</div>
+                        <div class="stat-label">A Receber</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" style="color: #2ed573;" id="valor-devido">R$ 0,00</div>
+                        <div class="stat-label">Devo</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" style="color: #667eea;" id="saldo-liquido">R$ 0,00</div>
+                        <div class="stat-label">Saldo Líquido</div>
+                    </div>
+                </div>
+
+                <button class="btn print-btn" onclick="imprimirRelatorio()">
+                    🖨️ Gerar Relatório para Impressão
+                </button>
+
+                <div id="relatorio-detalhado"></div>
+            </div>
+
+            <!-- Aba Histórico -->
+            <div id="historico" class="tab-content">
+                <h2>📝 Histórico de Transações</h2>
+                
+                <div class="form-group">
+                    <input type="text" id="search-historico" placeholder="Buscar transações..." onkeyup="filtrarHistorico()">
+                </div>
+
+                <div id="lista-transacoes"></div>
+                <div id="empty-historico" class="empty-state" style="display: none;">
+                    <div style="font-size: 48px; margin-bottom: 15px;">📝</div>
+                    <h3>Nenhuma transação registrada</h3>
+                    <p>Suas transações aparecerão aqui!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Carregando...</p>
+        </div>
+
+        <!-- Floating Summary -->
+        <div class="floating-summary" id="floating-summary">
+            <strong id="summary-text"></strong>
+        </div>
+    </div>
+
+    <script>
+        // Dados em memória (sem limitações)
+let pessoas = {};
+let transacoes = [];
+let nextId = 1;
+let filtroAtual = '';
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            carregarDados();
+            atualizarInterface();
+            
+            // Auto-save a cada mudança
+            setInterval(salvarDados, 5000); // Salva a cada 5 segundos
+            
+            // Detectar quando sai do app para salvar
+            window.addEventListener('beforeunload', salvarDados);
+            window.addEventListener('pagehide', salvarDados);
+        });
+
+        // Gerenciamento de dados local (sem limitações de storage)
+        function salvarDados() {
+            const dados = {
+                pessoas: pessoas,
+                transacoes: transacoes,
+                nextId: nextId,
+                timestamp: Date.now()
+            };
+            
+            try {
+                // Tenta localStorage primeiro
+                localStorage.setItem('financeiro_dados', JSON.stringify(dados));
+            } catch (e) {
+                // Se localStorage falhar, mantém em memória
+                console.log('Dados mantidos em memória');
+            }
+        }
+
+        function carregarDados() {
+            try {
+                const dados = localStorage.getItem('financeiro_dados');
+                if (dados) {
+                    const parsed = JSON.parse(dados);
+                    pessoas = parsed.pessoas || {};
+                    transacoes = parsed.transacoes || [];
+                    nextId = parsed.nextId || 1;
+                }
+            } catch (e) {
+                console.log('Iniciando com dados vazios');
+            }
+        }
+
+        // Navegação entre abas
+        function showTab(tabName) {
+            // Remove classe active de todas as abas
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            // Ativa a aba selecionada
+            if (arguments.length > 1 && arguments[1]) {
+                arguments[1].classList.add('active');
+            } else {
+                document.querySelector('.tab').classList.add('active');
+            }
+            document.getElementById(tabName).classList.add('active');
+
+            // Atualiza conteúdo específico da aba
+            if (tabName === 'pessoas') {
+                atualizarListaPessoas();
+            } else if (tabName === 'relatorio') {
+                atualizarRelatorio();
+            } else if (tabName === 'historico') {
+                atualizarHistorico();
+            }
+
+            atualizarFloatingSummary();
+        }
+
+        // Atualizar formulário baseado no tipo (não mais necessário, mas manter para compatibilidade)
+        function updateForm() {
+            // Função removida - agora usa detecção automática por sinal
+        }
+
+        // Registrar transação
+        function registrarTransacao() {
+            const pessoa = document.getElementById('pessoa').value.trim();
+            let valor = parseFloat(document.getElementById('valor').value);
+            const descricao = document.getElementById('descricao').value.trim();
+
+            if (!pessoa) {
+                mostrarAlerta('Por favor, informe o nome da pessoa', 'error');
+                return;
+            }
+
+            if (isNaN(valor) || valor === 0) {
+                mostrarAlerta('Por favor, informe um valor válido (use - para dívidas, + para pagamentos)', 'error');
+                return;
+            }
+
+            // Determinar tipo baseado no sinal do valor
+            let tipo, valorAbsoluto, mensagemTipo;
+            
+            if (valor < 0) {
+                // Valor negativo = pessoa me deve
+                tipo = 'divida';
+                valorAbsoluto = Math.abs(valor);
+                mensagemTipo = 'dívida';
+            } else {
+                // Valor positivo = pessoa me pagou
+                tipo = 'pagamento';
+                valorAbsoluto = valor;
+                mensagemTipo = 'pagamento';
+            }
+
+            // Criar transação
+            const transacao = {
+                    id: nextId++,
+                pessoa: pessoa,
+                valor: valorAbsoluto,
+                tipo: tipo,
+                descricao: descricao,
+                data: new Date().toISOString(),
+                timestamp: Date.now()
+            };
+
+            transacoes.push(transacao);
+            const saldoAnterior = pessoas[pessoa] ? pessoas[pessoa].saldo : 0;
+            atualizarSaldoPessoa(pessoa);
+            const saldoAtual = pessoas[pessoa].saldo;
+            
+            // Limpar formulário
+            document.getElementById('pessoa').value = '';
+            document.getElementById('valor').value = '';
+            document.getElementById('descricao').value = '';
+
+            salvarDados();
+            atualizarInterface();
+            
+            // Mensagem detalhada com mudança de saldo
+            let mensagem = `${mensagemTipo} de R$ ${valorAbsoluto.toFixed(2)} registrado para ${pessoa}!<br>`;
+            
+            if (saldoAtual > 0) {
+                mensagem += `<strong>🔴 ${pessoa} te deve R$ ${saldoAtual.toFixed(2)}</strong>`;
+                
+                // Aviso se era credor e virou devedor
+                if (saldoAnterior < 0) {
+                    mensagem += `<br>⚠️ Status mudou: de credor para devedor!`;
+                }
+            } else if (saldoAtual < 0) {
+                mensagem += `<strong>🟢 Você deve R$ ${Math.abs(saldoAtual).toFixed(2)} para ${pessoa}</strong>`;
+                
+                // Aviso se era devedor e virou credor
+                if (saldoAnterior > 0) {
+                    mensagem += `<br>⚠️ Status mudou: de devedor para credor!`;
+                    
+                    // Vibração especial para mudança de status
+                    if (navigator.vibrate) {
+                        navigator.vibrate([200, 100, 200, 100, 200]);
+                    }
+                }
+            } else {
+                mensagem += `<strong>✅ ${pessoa} está quitado! Saldo zerado.</strong>`;
+                
+                // Vibração para quitação
+                if (navigator.vibrate) {
+                    navigator.vibrate([100, 50, 100, 50, 300]);
+                }
+            }
+            
+            mostrarAlerta(mensagem, saldoAtual < 0 ? 'error' : 'success');
+        }
+
+        // Atualizar saldo da pessoa
+        function atualizarSaldoPessoa(nomePessoa) {
+            if (!pessoas[nomePessoa]) {
+                pessoas[nomePessoa] = {
+                    nome: nomePessoa,
+                    saldo: 0,
+                    totalDividas: 0,
+                    totalPagamentos: 0,
+                    ultimaTransacao: Date.now()
+                };
+            }
+
+            const transacoesPessoa = transacoes.filter(t => t.pessoa === nomePessoa);
+            let totalDividas = 0;
+            let totalPagamentos = 0;
+
+            transacoesPessoa.forEach(transacao => {
+                if (transacao.tipo === 'divida') {
+                    totalDividas += transacao.valor;
+                } else {
+                    totalPagamentos += transacao.valor;
+                }
+            });
+
+            pessoas[nomePessoa].saldo = totalDividas - totalPagamentos;
+            pessoas[nomePessoa].totalDividas = totalDividas;
+            pessoas[nomePessoa].totalPagamentos = totalPagamentos;
+            pessoas[nomePessoa].ultimaTransacao = Date.now();
+        }
+
+        // Atualizar interface completa
+        function atualizarInterface() {
+            atualizarDatalist();
+            atualizarListaPessoas();
+            atualizarRelatorio();
+            atualizarHistorico();
+            atualizarFloatingSummary();
+        }
+
+        // Atualizar datalist com pessoas existentes
+        function atualizarDatalist() {
+            const datalist = document.getElementById('pessoas-list');
+            datalist.innerHTML = '';
+            
+            Object.keys(pessoas).forEach(nome => {
+                const option = document.createElement('option');
+                option.value = nome;
+                datalist.appendChild(option);
+            });
+        }
+
+        // Atualizar lista de pessoas
+        function atualizarListaPessoas() {
+            const container = document.getElementById('lista-pessoas');
+            const empty = document.getElementById('empty-pessoas');
+            
+            const listaPessoas = Object.values(pessoas);
+            
+            if (listaPessoas.length === 0) {
+                container.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+            
+            empty.style.display = 'none';
+            
+            // Aplicar filtro
+            const pessoasFiltradas = listaPessoas.filter(pessoa => 
+                pessoa.nome.toLowerCase().includes(filtroAtual.toLowerCase())
+            );
+            
+            // Ordenar por saldo (maiores devedores primeiro)
+            pessoasFiltradas.sort((a, b) => b.saldo - a.saldo);
+            
+            container.innerHTML = pessoasFiltradas.map(pessoa => {
+                const status = pessoa.saldo > 0 ? 'devedor' : pessoa.saldo < 0 ? 'credor' : 'quitado';
+                const statusText = pessoa.saldo > 0 ? 'Me deve' : pessoa.saldo < 0 ? 'Eu devo' : 'Quitado';
+                const saldoFormatado = Math.abs(pessoa.saldo).toFixed(2);
+                
+                return `
+                    <div class="person-card ${status}">
+                        <div class="person-name">${pessoa.nome}</div>
+                        <div class="person-saldo" style="color: ${pessoa.saldo > 0 ? '#ff4757' : pessoa.saldo < 0 ? '#2ed573' : '#747d8c'}">
+                            ${statusText}: R$ ${saldoFormatado}
+                        </div>
+                        <div class="person-details">
+                            <span>Emprestado: R$ ${pessoa.totalDividas.toFixed(2)}</span>
+                            <span>Pago: R$ ${pessoa.totalPagamentos.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Atualizar estatísticas
+            const devedores = listaPessoas.filter(p => p.saldo > 0).length;
+            const credores = listaPessoas.filter(p => p.saldo < 0).length;
+            const quitados = listaPessoas.filter(p => p.saldo === 0).length;
+            
+            document.getElementById('total-devedores').textContent = devedores;
+            document.getElementById('total-credores').textContent = credores;
+            document.getElementById('total-quitados').textContent = quitados;
+        }
+
+        // Filtrar pessoas
+        function filtrarPessoas() {
+            filtroAtual = document.getElementById('search-pessoas').value;
+            atualizarListaPessoas();
+        }
+
+        // Atualizar relatório
+        function atualizarRelatorio() {
+            const listaPessoas = Object.values(pessoas);
+            
+            const valorAReceber = listaPessoas.reduce((total, p) => total + (p.saldo > 0 ? p.saldo : 0), 0);
+            const valorDevido = Math.abs(listaPessoas.reduce((total, p) => total + (p.saldo < 0 ? p.saldo : 0), 0));
+            const saldoLiquido = valorAReceber - valorDevido;
+            
+            document.getElementById('valor-a-receber').textContent = `R$ ${valorAReceber.toFixed(2)}`;
+            document.getElementById('valor-devido').textContent = `R$ ${valorDevido.toFixed(2)}`;
+            document.getElementById('saldo-liquido').textContent = `R$ ${saldoLiquido.toFixed(2)}`;
+            document.getElementById('saldo-liquido').style.color = saldoLiquido >= 0 ? '#2ed573' : '#ff4757';
+            
+            // Relatório detalhado
+            const devedores = listaPessoas.filter(p => p.saldo > 0).sort((a, b) => b.saldo - a.saldo);
+            const credores = listaPessoas.filter(p => p.saldo < 0).sort((a, b) => a.saldo - b.saldo);
+            
+            let html = '';
+            
+            if (devedores.length > 0) {
+                html += `
+                    <h3 style="color: #ff4757; margin: 20px 0 10px;">🔴 Quem me deve (${devedores.length})</h3>
+                    ${devedores.map(p => `
+                        <div class="person-card devedor">
+                            <div class="person-name">${p.nome}</div>
+                            <div class="person-saldo" style="color: #ff4757">R$ ${p.saldo.toFixed(2)}</div>
+                        </div>
+                    `).join('')}
+                `;
+            }
+            
+            if (credores.length > 0) {
+                html += `
+                    <h3 style="color: #2ed573; margin: 20px 0 10px;">🟢 Para quem eu devo (${credores.length})</h3>
+                    ${credores.map(p => `
+                        <div class="person-card credor">
+                            <div class="person-name">${p.nome}</div>
+                            <div class="person-saldo" style="color: #2ed573">R$ ${Math.abs(p.saldo).toFixed(2)}</div>
+                        </div>
+                    `).join('')}
+                `;
+            }
+            
+            document.getElementById('relatorio-detalhado').innerHTML = html;
+        }
+
+        // Atualizar histórico
+        function atualizarHistorico() {
+            const container = document.getElementById('lista-transacoes');
+            const empty = document.getElementById('empty-historico');
+            const filtro = document.getElementById('search-historico').value.toLowerCase();
+            
+            if (transacoes.length === 0) {
+                container.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+            
+            empty.style.display = 'none';
+            
+            // Filtrar transações
+            const transacoesFiltradas = transacoes.filter(t => 
+                t.pessoa.toLowerCase().includes(filtro) ||
+                t.descricao.toLowerCase().includes(filtro)
+            );
+            
+            // Ordenar por data (mais recentes primeiro)
+            transacoesFiltradas.sort((a, b) => new Date(b.data) - new Date(a.data));
+            
+            container.innerHTML = transacoesFiltradas.map(transacao => {
+                const data = new Date(transacao.data);
+                const dataFormatada = data.toLocaleDateString('pt-BR');
+                const horaFormatada = data.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'});
+                
+                return `
+                    <div class="transaction-item ${transacao.tipo}">
+                        <div>
+                            <strong>${transacao.pessoa}</strong><br>
+                            <small>${transacao.descricao || 'Sem descrição'}</small><br>
+                            <small style="color: #666;">${dataFormatada} às ${horaFormatada}</small>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-size: 18px; font-weight: bold; color: ${transacao.tipo === 'divida' ? '#ff4757' : '#2ed573'}">
+                                ${transacao.tipo === 'divida' ? '+' : '-'} R$ ${transacao.valor.toFixed(2)}
+                            </div>
+                            <button onclick="removerTransacao(${transacao.id})" style="background: #ff4757; color: white; border: none; border-radius: 5px; padding: 5px 10px; cursor: pointer; font-size: 12px;">
+                                🗑️ Remover
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Filtrar histórico
+        function filtrarHistorico() {
+            atualizarHistorico();
+        }
+
+        // Remover transação
+        function removerTransacao(id) {
+            if (!confirm('Tem certeza que deseja remover esta transação?')) {
+                return;
+            }
+            
+            const transacaoIndex = transacoes.findIndex(t => t.id === id);
+            if (transacaoIndex === -1) return;
+            
+            const transacao = transacoes[transacaoIndex];
+            transacoes.splice(transacaoIndex, 1);
+            
+            // Recalcular saldo da pessoa
+            atualizarSaldoPessoa(transacao.pessoa);
+            
+            // Se pessoa ficou sem transações, remover
+            const temTransacoes = transacoes.some(t => t.pessoa === transacao.pessoa);
+            if (!temTransacoes) {
+                delete pessoas[transacao.pessoa];
+            }
+            
+            salvarDados();
+            atualizarInterface();
+            mostrarAlerta('Transação removida com sucesso!', 'success');
+        }
+
+        // Atualizar resumo flutuante
+        function atualizarFloatingSummary() {
+            const listaPessoas = Object.values(pessoas);
+            const totalPessoas = listaPessoas.length;
+            
+            if (totalPessoas === 0) {
+                document.getElementById('floating-summary').style.display = 'none';
+                return;
+            }
+            
+            const valorAReceber = listaPessoas.reduce((total, p) => total + (p.saldo > 0 ? p.saldo : 0), 0);
+            const valorDevido = Math.abs(listaPessoas.reduce((total, p) => total + (p.saldo < 0 ? p.saldo : 0), 0));
+            const saldoLiquido = valorAReceber - valorDevido;
+            
+            let texto = `${totalPessoas} pessoa${totalPessoas > 1 ? 's' : ''} • `;
+            if (saldoLiquido > 0) {
+                texto += `+R$ ${saldoLiquido.toFixed(2)} a seu favor`;
+            } else if (saldoLiquido < 0) {
+                texto += `-R$ ${Math.abs(saldoLiquido).toFixed(2)} você deve`;
+            } else {
+                texto += `Tudo quitado! 🎉`;
+            }
+            
+            document.getElementById('summary-text').textContent = texto;
+            document.getElementById('floating-summary').style.display = 'block';
+        }
+
+        // Imprimir relatório
+        function imprimirRelatorio() {
+            const listaPessoas = Object.values(pessoas);
+            const agora = new Date();
+            
+            if (listaPessoas.length === 0) {
+                mostrarAlerta('Nenhum dado para imprimir!', 'error');
+                return;
+            }
+            
+            const devedores = listaPessoas.filter(p => p.saldo > 0).sort((a, b) => b.saldo - a.saldo);
+            const credores = listaPessoas.filter(p => p.saldo < 0).sort((a, b) => a.saldo - b.saldo);
+            const valorAReceber = devedores.reduce((t, p) => t + p.saldo, 0);
+            const valorDevido = Math.abs(credores.reduce((t, p) => t + p.saldo, 0));
+            
+            const html = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Relatório Financeiro</title>
+                <style>
+                    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 20px; line-height: 1.6; }
+                    .header { text-align: center; border-bottom: 3px solid #667eea; padding-bottom: 20px; margin-bottom: 30px; }
+                    .header h1 { color: #667eea; margin: 0; font-size: 2rem; }
+                    .resumo { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 25px; border-radius: 15px; margin-bottom: 30px; }
+                    .resumo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 15px; }
+                    .resumo-item { text-align: center; }
+                    .resumo-valor { font-size: 1.8rem; font-weight: bold; }
+                    .resumo-label { font-size: 0.9rem; opacity: 0.9; text-transform: uppercase; letter-spacing: 1px; }
+                    .section { margin: 30px 0; }
+                    .section h2 { color: #333; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+                    .pessoa-item { background: #f8f9fa; margin: 10px 0; padding: 20px; border-radius: 10px; border-left: 5px solid; display: flex; justify-content: space-between; align-items: center; }
+                    .devedor { border-left-color: #ff4757; }
+                    .credor { border-left-color: #2ed573; }
+                    .pessoa-nome { font-weight: bold; font-size: 1.1rem; }
+                    .pessoa-valor { font-weight: bold; font-size: 1.3rem; }
+                    .data-geracao { text-align: center; color: #666; margin-top: 40px; border-top: 1px solid #eee; padding-top: 20px; }
+                    @media print {
+                        body { margin: 0; }
+                        .resumo { background: #f0f0f0 !important; color: #333 !important; }
+                    }
+                    @media (max-width: 768px) {
+                        .resumo-grid { grid-template-columns: 1fr; }
+                        .pessoa-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h1>💰 Relatório Financeiro</h1>
+                    <p>Controle de Dívidas e Recebimentos</p>
+                </div>
+                
+                <div class="resumo">
+                    <h2 style="margin-top: 0; color: white;">📊 Resumo Geral</h2>
+                    <div class="resumo-grid">
+                        <div class="resumo-item">
+                            <div class="resumo-valor">R$ ${valorAReceber.toFixed(2)}</div>
+                            <div class="resumo-label">A Receber</div>
+                        </div>
+                        <div class="resumo-item">
+                            <div class="resumo-valor">R$ ${valorDevido.toFixed(2)}</div>
+                            <div class="resumo-label">Devo</div>
+                        </div>
+                        <div class="resumo-item">
+                            <div class="resumo-valor" style="color: ${valorAReceber - valorDevido >= 0 ? '#90EE90' : '#FFB6C1'}">
+                                R$ ${Math.abs(valorAReceber - valorDevido).toFixed(2)}
+                            </div>
+                            <div class="resumo-label">${valorAReceber - valorDevido >= 0 ? 'Saldo Positivo' : 'Saldo Negativo'}</div>
+                        </div>
+                        <div class="resumo-item">
+                            <div class="resumo-valor">${listaPessoas.length}</div>
+                            <div class="resumo-label">Total Pessoas</div>
+                        </div>
+                    </div>
+                </div>
+                
+                ${devedores.length > 0 ? `
+                <div class="section">
+                    <h2>🔴 Quem Me Deve (${devedores.length})</h2>
+                    ${devedores.map(p => `
+                        <div class="pessoa-item devedor">
+                            <div>
+                                <div class="pessoa-nome">${p.nome}</div>
+                                <small>Emprestado: R$ ${p.totalDividas.toFixed(2)} • Pago: R$ ${p.totalPagamentos.toFixed(2)}</small>
+                            </div>
+                            <div class="pessoa-valor" style="color: #ff4757;">R$ ${p.saldo.toFixed(2)}</div>
+                        </div>
+                    `).join('')}
+                    <div style="text-align: right; margin-top: 15px; font-weight: bold; color: #ff4757; font-size: 1.2rem;">
+                        Total a Receber: R$ ${valorAReceber.toFixed(2)}
+                    </div>
+                </div>` : ''}
+                
+                ${credores.length > 0 ? `
+                <div class="section">
+                    <h2>🟢 Para Quem Eu Devo (${credores.length})</h2>
+                    ${credores.map(p => `
+                        <div class="pessoa-item credor">
+                            <div>
+                                <div class="pessoa-nome">${p.nome}</div>
+                                <small>Emprestado: R$ ${p.totalDividas.toFixed(2)} • Pago: R$ ${p.totalPagamentos.toFixed(2)}</small>
+                            </div>
+                            <div class="pessoa-valor" style="color: #2ed573;">R$ ${Math.abs(p.saldo).toFixed(2)}</div>
+                        </div>
+                    `).join('')}
+                    <div style="text-align: right; margin-top: 15px; font-weight: bold; color: #2ed573; font-size: 1.2rem;">
+                        Total Devido: R$ ${valorDevido.toFixed(2)}
+                    </div>
+                </div>` : ''}
+                
+                <div class="data-geracao">
+                    <p><strong>Relatório gerado em:</strong> ${agora.toLocaleDateString('pt-BR')} às ${agora.toLocaleTimeString('pt-BR')}</p>
+                    <p><strong>Total de transações:</strong> ${transacoes.length}</p>
+                </div>
+                
+                <script>
+                    // Auto-imprimir quando carregar
+                    window.onload = function() {
+                        setTimeout(() => window.print(), 500);
+                    }
+                <\/script>
+            </body>
+            </html>
+            `;
+            
+            const newWindow = window.open('', '_blank');
+            newWindow.document.write(html);
+            newWindow.document.close();
+        }
+
+        // Mostrar alertas
+        function mostrarAlerta(mensagem, tipo) {
+            // Remove alerta existente
+            const alertaExistente = document.querySelector('.alert');
+            if (alertaExistente) {
+                alertaExistente.remove();
+            }
+            
+            const alerta = document.createElement('div');
+            alerta.className = `alert alert-${tipo}`;
+            alerta.innerHTML = mensagem;
+            
+            // Inserir no topo do primeiro card
+            const card = document.querySelector('.card');
+            card.insertBefore(alerta, card.firstChild);
+            
+            // Remover após 5 segundos
+            setTimeout(() => {
+                if (alerta.parentNode) {
+                    alerta.remove();
+                }
+            }, 5000);
+            
+            // Vibrar no mobile (se disponível)
+            if (navigator.vibrate) {
+                navigator.vibrate(tipo === 'success' ? [100, 50, 100] : [200]);
+            }
+        }
+
+        // Funcionalidades PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('/sw.js').then(function(registration) {
+                    console.log('ServiceWorker registrado com sucesso');
+                }).catch(function(registrationError) {
+                    console.log('ServiceWorker falhou ao registrar');
+                });
+            });
+        }
+
+        // Detectar se é iPhone/iOS
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        const isStandalone = window.navigator.standalone;
+
+        if (isIOS && !isStandalone) {
+            // Mostrar instruções para adicionar à tela inicial
+            setTimeout(() => {
+                if (confirm('Para uma melhor experiência, adicione este app à sua tela inicial! Toque em "Compartilhar" e depois "Adicionar à Tela Inicial".')) {
+                    // Usuário confirmou, pode mostrar mais instruções
+                }
+            }, 3000);
+        }
+
+        // Gestos para mobile
+        let touchStartY = 0;
+        let touchStartX = 0;
+
+        document.addEventListener('touchstart', function(e) {
+            touchStartY = e.touches[0].clientY;
+            touchStartX = e.touches[0].clientX;
+        });
+
+        document.addEventListener('touchend', function(e) {
+            const touchEndY = e.changedTouches[0].clientY;
+            const touchEndX = e.changedTouches[0].clientX;
+            const diffY = touchStartY - touchEndY;
+            const diffX = touchStartX - touchEndX;
+
+            // Swipe para cima para mostrar resumo
+            if (diffY > 50 && Math.abs(diffX) < 100) {
+                const summary = document.getElementById('floating-summary');
+                if (summary.style.display !== 'none') {
+                    summary.style.transform = 'translateX(-50%) translateY(-10px)';
+                    setTimeout(() => {
+                        summary.style.transform = 'translateX(-50%) translateY(0)';
+                    }, 200);
+                }
+            }
+        });
+
+        // Salvar dados quando o app vai para segundo plano
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'hidden') {
+                salvarDados();
+            }
+        });
+
+        // Funcionalidade offline
+        window.addEventListener('online', function() {
+            mostrarAlerta('🟢 Conexão restaurada!', 'success');
+        });
+
+        window.addEventListener('offline', function() {
+            mostrarAlerta('🔴 Você está offline. Dados salvos localmente.', 'error');
+        });
+    </script>
+</body>
+</html>
